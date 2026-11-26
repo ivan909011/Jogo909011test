@@ -1,0 +1,46 @@
+# Pastas geradas pela Unreal
+Binaries/
+Build/
+DerivedDataCache/
+Intermediate/
+Saved/
+Platforms/
+
+# Plugins: manter fonte, ignorar gerados
+Plugins/**/Binaries/
+Plugins/**/Intermediate/
+
+# Arquivos de IDE / solução
+.vs/
+.vscode/
+.idea/
+*.sln
+*.suo
+*.sdf
+*.opensdf
+*.VC.db
+*.VC.opendb
+*.xcworkspace
+*.xcodeproj
+*.code-workspace
+compile_commands.json
+
+# Compilados
+*.obj
+*.o
+*.pdb
+*.dll
+*.exe
+*.lib
+*.a
+*.so
+*.dylib
+*.target
+*.modules
+*.ipa
+*.apk
+
+# Diversos
+*.log
+.DS_Store
+Thumbs.db
