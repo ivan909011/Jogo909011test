@@ -5,7 +5,7 @@
 namespace
 {
 	FPowerStage MakeStage(const FText& Name, float XP, float Scale, float Muscle, const FLinearColor& Hair,
-		float HairLength, float Speed, float Jump)
+		float HairLength, float Speed, float Jump, float Tear)
 	{
 		FPowerStage Stage;
 		Stage.DisplayName = Name;
@@ -16,6 +16,7 @@ namespace
 		Stage.HairLength = HairLength;
 		Stage.SpeedMultiplier = Speed;
 		Stage.JumpMultiplier = Jump;
+		Stage.TearAmount = Tear;
 		return Stage;
 	}
 }
@@ -25,13 +26,13 @@ UPowerComponent::UPowerComponent()
 	PrimaryComponentTick.bCanEverTick = true;
 	PrimaryComponentTick.bStartWithTickEnabled = false; // só tica enquanto carrega
 
-	// Estágios padrão (originais) — podem ser editados no editor.
+	// Estágios padrão (originais): a altura fica fixa, a musculatura cresce e o terno vai rasgando.
 	Stages = {
-		MakeStage(LOCTEXT("Stage0", "Comum"),     0.f,    1.00f, 0.00f, FLinearColor(0.25f, 0.15f, 0.08f), 1.0f, 1.00f, 1.00f),
-		MakeStage(LOCTEXT("Stage1", "Desperto"),  100.f,  1.05f, 0.25f, FLinearColor(0.72f, 0.36f, 0.12f), 1.3f, 1.15f, 1.10f),
-		MakeStage(LOCTEXT("Stage2", "Ascendido"), 300.f,  1.12f, 0.50f, FLinearColor(0.70f, 0.05f, 0.10f), 1.7f, 1.30f, 1.25f),
-		MakeStage(LOCTEXT("Stage3", "Titã"),      700.f,  1.22f, 0.80f, FLinearColor(0.45f, 0.15f, 0.90f), 2.2f, 1.50f, 1.40f),
-		MakeStage(LOCTEXT("Stage4", "Lendário"),  1500.f, 1.30f, 1.00f, FLinearColor(0.10f, 0.85f, 0.55f), 2.8f, 1.75f, 1.60f),
+		MakeStage(LOCTEXT("Stage0", "Comum"),     0.f,    1.f, 0.00f, FLinearColor(0.25f, 0.15f, 0.08f), 1.0f, 1.00f, 1.00f, 0.00f),
+		MakeStage(LOCTEXT("Stage1", "Desperto"),  100.f,  1.f, 0.25f, FLinearColor(0.72f, 0.36f, 0.12f), 1.3f, 1.15f, 1.10f, 0.20f),
+		MakeStage(LOCTEXT("Stage2", "Ascendido"), 300.f,  1.f, 0.50f, FLinearColor(0.70f, 0.05f, 0.10f), 1.7f, 1.30f, 1.25f, 0.45f),
+		MakeStage(LOCTEXT("Stage3", "Titã"),      700.f,  1.f, 0.80f, FLinearColor(0.45f, 0.15f, 0.90f), 2.2f, 1.50f, 1.40f, 0.70f),
+		MakeStage(LOCTEXT("Stage4", "Lendário"),  1500.f, 1.f, 1.00f, FLinearColor(0.10f, 0.85f, 0.55f), 2.8f, 1.75f, 1.60f, 1.00f),
 	};
 }
 

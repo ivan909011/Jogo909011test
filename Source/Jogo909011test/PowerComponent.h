@@ -25,6 +25,10 @@ struct FPowerStage
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Visual", meta = (ClampMin = "0", ClampMax = "1"))
 	float Muscle = 0.f;
 
+	/** Quanto a roupa está rasgada: 0 = terno intacto, 1 = totalmente rasgado (parâmetro de material). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Visual", meta = (ClampMin = "0", ClampMax = "1"))
+	float TearAmount = 0.f;
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Visual")
 	FLinearColor HairColor = FLinearColor(0.25f, 0.15f, 0.08f);
 
