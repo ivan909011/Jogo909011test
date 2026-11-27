@@ -1,95 +1,144 @@
-# Jogo909011test
+# Jogo909011test — Unreal Engine 5 C++ Gameplay Systems
 
-Projeto Unreal Engine 5.8 em C++, desenvolvido no Linux.
+> **Português:** [README.pt-BR.md](README.pt-BR.md)
 
-## Funcionalidades
-- **Personagem em terceira pessoa** (`AJogo909011testCharacter`) com câmera em spring arm.
-- **Enhanced Input em C++**: as Input Actions e o Mapping Context são criados em tempo de execução
-  quando nenhum asset é configurado — o projeto roda sem depender de assets de input. Podem ser
-  sobrescritos por assets no editor (`EditDefaultsOnly`).
-- **Sistema de vida desacoplado** (`UHealthComponent`): escuta `OnTakeAnyDamage` do dono e expõe
-  os delegates `OnHealthChanged` e `OnDeath` (Blueprint-assignable). Morte desativa o input e
-  renasce após um tempo configurável.
-- **Interação por interface** (`IInteractable`, `BlueprintNativeEvent`): line trace a partir da
-  câmera; qualquer ator que implemente a interface pode ser usado com **E**.
-- **`AHealthPickup`**: item de cura que gira e implementa `IInteractable`.
-- **`ADamageZone`**: área que aplica dano periódico via `UGameplayStatics::ApplyDamage`.
-- **Sistema de evolução de poder** (`UPowerComponent`): segure **F** para concentrar energia e ganhar XP.
-  Os estágios (`FPowerStage`, editáveis no editor) definem musculatura (o personagem começa magro
-  e vai alargando, sem mudar de altura), cor e volume do cabelo, velocidade e pulo. A transição visual é interpolada suavemente, e o valor de
-  musculatura já controla um morph target caso o corpo seja um Skeletal Mesh (ex.: MetaHuman).
+A third-person action prototype built in **Unreal Engine 5.8.4** with **C++**, developed on **Linux**.
+The hero is an ordinary office worker hiding an enormous power: as he charges energy he evolves through
+**5 stages**, gains muscle, changes his hair, tears his suit — and unlocks a **new special ability at each stage**.
 
-### Estágios padrão
-| Estágio | XP | Corpo | Terno (`TearAmount`) | Cabelo |
+The focus of this project is **gameplay programming**: component-based architecture, a lightweight
+ability system inspired by GAS, data-driven design, collision/trace work and real debugging.
+
+<!-- GIF: put an overview clip at docs/media/overview.gif and uncomment the line below -->
+<!-- ![Overview](docs/media/overview.gif) -->
+
+---
+
+## Highlights
+
+- **~2,900 lines of C++** across 14 gameplay classes — no Blueprint logic, no input assets.
+- **Enhanced Input created entirely in C++** at runtime (Input Actions, Mapping Context, `Swizzle`/`Negate` modifiers, `Hold` trigger), with optional asset overrides via `EditDefaultsOnly`.
+- **Reusable components**: `UHealthComponent` and `UPowerComponent` communicate only through dynamic multicast delegates.
+- **Custom ability system** (`UAbility`): activation rules, stage gating, cooldowns and a full lifecycle (activate → tick → release/cancel → end).
+- **Data-driven progression**: every evolution stage is an editable `USTRUCT` (`FPowerStage`).
+- **State machine** for a multi-phase finisher (grab → ascend → flip → dive → impact).
+- **Per-actor time dilation**, **aim assist**, **point-blank detection**, **manual swept projectile movement**.
+- **Visual evolution** driven from C++: smooth interpolation of body width, hair colour/size and a `TearAmount` material parameter for the tearing suit.
+
+## Abilities
+
+| Key | Stage | Ability | What it does | Technique |
 |---|---|---|---|---|
-| Comum | 0 | magro | intacto (0.0) | castanho |
-| Desperto | 100 | definido | primeiros rasgos (0.2) | cobre |
-| Ascendido | 300 | musculoso | paletó rasgado (0.45) | carmesim |
-| Titã | 700 | muito musculoso | camisa em farrapos (0.7) | violeta |
-| Lendário | 1500 | musculatura máxima | totalmente rasgado (1.0) | esmeralda |
+| G (hold) | Ordinary (only) | **Last Resort** | Grabs a nearby enemy, flies up, flips upside down and dives — both die on impact | State machine, `AttachToActor`, swept movement |
+| 1 | Awakened | **Lightning Dash** | Dashes forward, hitting everyone in its path | Per-frame overlap, `IgnoreActorWhenMoving` |
+| 2 (hold/release) | Ascended | **Crimson Core** | Charged energy orb: damage, radius and size scale with charge time | Spawned actor, manual sweep, `ApplyRadialDamage` |
+| 3 (hold/release) | Titan | **Psychic Grip** | Telekinetic grab at range, chokes the target; release to throw. Getting hit breaks the grip | Aim assist (cone + line of sight), damage over time, delegates |
+| 4 | Legendary | **Time Rift** | Enemies nearby move in slow motion for 5 s | `CustomTimeDilation` + timer |
 
-**Conceito do personagem:** um executivo comum, de terno e gravata, que esconde um poder enorme. A cada estágio a roupa rasga mais — controlado por um parâmetro escalar `TearAmount` (0–1) aplicado em todos os materiais do modelo e interpolado suavemente.
+<!-- GIFs: docs/media/last-resort.gif, dash.gif, crimson-core.gif, psychic-grip.gif, time-rift.gif -->
 
-### Especial: Último Recurso
-Disponível **apenas no estágio mais fraco**. Segurando **G** perto de um inimigo, o personagem o
-agarra, sobe carregando-o, vira de ponta-cabeça no topo e mergulha de volta ao chão — o impacto
-derrota os dois. Implementado como uma pequena máquina de estados (subida → pausa → mergulho com
-sweep de colisão → impacto). Qualquer ator com `UHealthComponent` pode ser agarrado. Alcance,
-altura, velocidades, pausa e onda de choque são configuráveis.
+## Evolution stages
 
-### Poderes por estágio (sistema de habilidades)
-Sistema de habilidades próprio, inspirado no Gameplay Ability System: a classe base `UAbility`
-cuida de estágio mínimo/máximo, cooldown e ciclo de vida (ativar → tick → soltar/cancelar → fim);
-cada poder é uma subclasse. Os poderes de estágios anteriores continuam disponíveis.
+| Stage | XP | Body | Suit (`TearAmount`) | Hair | Speed / Jump |
+|---|---|---|---|---|---|
+| Ordinary | 0 | slim | intact (0.0) | brown | 1.00x / 1.00x |
+| Awakened | 100 | toned | first tears (0.2) | copper | 1.15x / 1.10x |
+| Ascended | 300 | muscular | jacket torn (0.45) | crimson | 1.30x / 1.25x |
+| Titan | 700 | very muscular | shirt in shreds (0.7) | violet | 1.50x / 1.40x |
+| Legendary | 1500 | max muscle | fully torn (1.0) | emerald | 1.75x / 1.60x |
 
-| Tecla | Estágio | Poder | Técnica |
-|---|---|---|---|
-| 1 | Desperto | **Investida Relâmpago**: dispara para frente acertando todos no caminho | sweep + `IgnoreActorWhenMoving` |
-| 2 | Ascendido | **Núcleo Carmesim**: segure para carregar, solte para disparar uma esfera que explode | `UProjectileMovementComponent`, dano em área |
-| 3 | Titã | **Garra Psíquica**: agarra o inimigo à distância e o enforca; soltar a tecla arremessa. Se o inimigo acertar o jogador, ele se solta | sweep pela câmera, dano contínuo, delegates |
-| 4 | Lendário | **Fenda Temporal**: inimigos ao redor ficam em câmera lenta | `CustomTimeDilation` por ator |
+Height stays constant — only muscle grows. Transitions are interpolated every frame.
 
-- **`ATrainingDummy`**: inimigo de treino com `UHealthComponent`; patrulha, tenta acertar o
-  jogador de tempos em tempos (afetado pela Fenda Temporal), é derrotado e reaparece.
+## Architecture
 
-## Controles
-| Tecla | Ação |
+```mermaid
+flowchart TD
+    GM[GameModeBase<br/>spawns the player pawn] --> CH
+    BP[BP_Heroi Blueprint<br/>mesh + animation] -- inherits --> CH
+    CH[AJogo909011testCharacter<br/>camera, input, visuals, Last Resort]
+    CH --> HC[UHealthComponent<br/>health, damage, death]
+    CH --> PC[UPowerComponent<br/>XP + FPowerStage data]
+    CH --> AB[UAbility x4<br/>Dash, Crimson Core, Psychic Grip, Time Rift]
+    CH -. calls .-> IN[IInteractable<br/>HealthPickup]
+    AB --> PR[AEnergyProjectile]
+    AB -- ApplyDamage --> TD[ATrainingDummy<br/>patrols, attacks, respawns]
+    PR -- ApplyRadialDamage --> TD
+    TD -- has its own --> HC2[UHealthComponent]
+```
+
+**Key idea:** the character owns components and abilities and reacts to their events — it holds no rules
+itself. No ability touches health directly: everything goes through `UGameplayStatics::ApplyDamage` /
+`ApplyRadialDamage`, which reaches the target's `UHealthComponent` via `OnTakeAnyDamage`. That is why the
+hero, the dummy and the damage zone all share the same health code.
+
+More detail: [docs/TECHNICAL_DECISIONS.md](docs/TECHNICAL_DECISIONS.md)
+
+## Controls
+
+| Input | Action |
 |---|---|
-| W A S D | Mover |
-| Mouse | Câmera |
-| Espaço | Pular |
-| E | Interagir |
-| F (segurar) | Carregar poder / evoluir |
-| G (segurar) | Último Recurso: agarra o inimigo próximo (só no estágio magro) |
-| 1 / 2 / 3 / 4 | Poderes liberados por estágio |
+| W A S D / Mouse | Move / camera |
+| Space | Jump |
+| E | Interact (e.g. healing pickup) |
+| F (hold) | Charge power (50 XP/s) |
+| G (hold 0.5 s) | Last Resort (Ordinary stage only) |
+| 1 · 2 · 3 · 4 | Stage abilities |
 
-## Requisitos
-- Unreal Engine 5.8 para Linux
-- Git + Git LFS
+## Project structure
 
-## Como compilar (Linux)
+```
+Source/Jogo909011test/
+├── Jogo909011testCharacter.*      Hero: camera, input, visual evolution, Last Resort, ability wiring
+├── Jogo909011testGameModeBase.*   Picks the pawn (BP_Heroi if present)
+├── HealthComponent.*              Reusable health/damage/death + delegates
+├── PowerComponent.*               XP, FPowerStage data, stage changes
+├── Interactable.h                 Interaction interface (BlueprintNativeEvent)
+├── HealthPickup.*                 Healing item implementing IInteractable
+├── DamageZone.*                   Periodic damage volume
+├── TrainingDummy.*                Enemy: patrol, attack, respawn, time-dilation aware
+├── Ability.*                      Ability base class (stage gating, cooldown, lifecycle)
+├── DashAbility.*                  Lightning Dash
+├── EnergyOrbAbility.*             Crimson Core
+├── EnergyProjectile.*             Crimson Core projectile
+├── TelekinesisAbility.*           Psychic Grip
+└── TimeRiftAbility.*              Time Rift
+```
+
+## Building (Linux)
+
+Requirements: Unreal Engine 5.8 for Linux, Git + Git LFS.
+
 ```bash
+git clone https://github.com/ivan909011/Jogo909011test.git
+cd Jogo909011test
 export UE_ROOT=~/UnrealEngine/UE_5.8
 "$UE_ROOT/Engine/Build/BatchFiles/Linux/Build.sh" Jogo909011testEditor Linux Development \
   -project="$PWD/Jogo909011test.uproject" -waitmutex
 SDL_VIDEODRIVER=x11 "$UE_ROOT/Engine/Binaries/Linux/UnrealEditor" "$PWD/Jogo909011test.uproject"
 ```
 
-## Estrutura
-```
-Source/Jogo909011test/
-├── Jogo909011testCharacter.*   Personagem, input, câmera, interação
-├── HealthComponent.*           Componente de vida com delegates
-├── PowerComponent.*            Evolução de poder baseada em estágios (dados)
-├── Interactable.h              Interface de interação
-├── HealthPickup.*              Item de cura (implementa IInteractable)
-├── DamageZone.*                Área de dano periódico
-├── TrainingDummy.*             Inimigo de treino (patrulha e contra-ataque)
-├── Ability.*                   Base do sistema de habilidades
-├── DashAbility.*               Investida Relâmpago
-├── EnergyOrbAbility.*          Núcleo Carmesim
-├── EnergyProjectile.*          Projétil do Núcleo Carmesim
-├── TelekinesisAbility.*        Garra Psíquica
-├── TimeRiftAbility.*           Fenda Temporal
-└── Jogo909011testGameModeBase.* GameMode (define o pawn padrão)
-```
+`SDL_VIDEODRIVER=x11` avoids known editor issues under Wayland. Open `Content/MapaTeste` and press Play.
+
+## Debugging highlights
+
+A few real problems solved during development (full list in the technical doc):
+
+- **Projectile exploded at the player's feet** — the third-person camera pitches slightly down, so the orb
+  flew diagonally into the floor in under 0.3 s. Fixed with target-aware aiming and a non-negative Z direction.
+- **Psychic Grip missed close targets** — screen-centre aim hit the floor. Added a 35° horizontal aim-assist cone with a line-of-sight check.
+- **Other abilities locked after Time Rift** — the ability stayed active for its whole duration. It now ends immediately and a timer restores time dilation.
+- **Compile error `'const FVector' does not provide a call operator`** — a local variable named `End` shadowed `UAbility::End()`.
+
+## Roadmap
+
+- [ ] UMG HUD (health, XP, cooldowns) instead of debug text
+- [ ] Niagara VFX and sounds for each ability
+- [ ] Final character: MetaHuman body, suit with tear material, real muscle morph target
+- [ ] Behavior Tree AI enemy
+- [ ] Profiling pass (Unreal Insights, `stat unit`)
+- [ ] Multiplayer replication
+
+## Credits
+
+Placeholder character mesh and animations: Epic Games' Third Person template (Manny/Quinn).
+All gameplay code in this repository was written for this project.
