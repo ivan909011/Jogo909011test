@@ -57,9 +57,8 @@ flowchart TD
     CH --> AB[UAbility x4<br/>Investida, Núcleo, Garra, Fenda]
     CH -. chama .-> IN[IInteractable<br/>HealthPickup]
     AB --> PR[AEnergyProjectile]
-    AB -- ApplyDamage --> TD[ATrainingDummy<br/>patrulha, ataca, renasce]
+    AB -- ApplyDamage --> TD[ATrainingDummy<br/>patrulha, ataca, renasce<br/>tem o seu UHealthComponent]
     PR -- ApplyRadialDamage --> TD
-    TD -- tem o seu --> HC2[UHealthComponent]
 ```
 
 **Ideia central:** o personagem possui componentes e habilidades e reage aos eventos deles — ele não guarda

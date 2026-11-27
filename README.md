@@ -61,9 +61,8 @@ flowchart TD
     CH --> AB[UAbility x4<br/>Dash, Crimson Core, Psychic Grip, Time Rift]
     CH -. calls .-> IN[IInteractable<br/>HealthPickup]
     AB --> PR[AEnergyProjectile]
-    AB -- ApplyDamage --> TD[ATrainingDummy<br/>patrols, attacks, respawns]
+    AB -- ApplyDamage --> TD[ATrainingDummy<br/>patrols, attacks, respawns<br/>has its own UHealthComponent]
     PR -- ApplyRadialDamage --> TD
-    TD -- has its own --> HC2[UHealthComponent]
 ```
 
 **Key idea:** the character owns components and abilities and reacts to their events — it holds no rules
