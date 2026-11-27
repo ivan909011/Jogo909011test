@@ -52,16 +52,16 @@ Height stays constant — only muscle grows. Transitions are interpolated every 
 ## Architecture
 
 ```mermaid
-flowchart TD
-    GM[GameModeBase<br/>spawns the player pawn] --> CH
-    BP[BP_Heroi Blueprint<br/>mesh + animation] -- inherits --> CH
-    CH[AJogo909011testCharacter<br/>camera, input, visuals, Last Resort]
-    CH --> HC[UHealthComponent<br/>health, damage, death]
-    CH --> PC[UPowerComponent<br/>XP + FPowerStage data]
-    CH --> AB[UAbility x4<br/>Dash, Crimson Core, Psychic Grip, Time Rift]
+flowchart LR
+    GM[GameModeBase] -- spawns --> CH
+    BP[BP_Heroi<br/>mesh + animation] -- inherits --> CH
+    CH[Character<br/>camera, input,<br/>visuals, Last Resort]
+    CH --> HC[UHealthComponent]
+    CH --> PC[UPowerComponent<br/>FPowerStage data]
     CH -. calls .-> IN[IInteractable<br/>HealthPickup]
+    CH --> AB[UAbility x4]
     AB --> PR[AEnergyProjectile]
-    AB -- ApplyDamage --> TD[ATrainingDummy<br/>patrols, attacks, respawns<br/>has its own UHealthComponent]
+    AB -- ApplyDamage --> TD[ATrainingDummy<br/>own UHealthComponent]
     PR -- ApplyRadialDamage --> TD
 ```
 

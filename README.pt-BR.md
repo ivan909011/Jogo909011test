@@ -48,16 +48,16 @@ inspirado no GAS, design orientado a dados, colisões/traces e debugging real.
 ## Arquitetura
 
 ```mermaid
-flowchart TD
-    GM[GameModeBase<br/>spawna o jogador] --> CH
-    BP[BP_Heroi Blueprint<br/>modelo + animação] -- herda de --> CH
-    CH[AJogo909011testCharacter<br/>câmera, input, visual, Último Recurso]
-    CH --> HC[UHealthComponent<br/>vida, dano, morte]
-    CH --> PC[UPowerComponent<br/>XP + dados FPowerStage]
-    CH --> AB[UAbility x4<br/>Investida, Núcleo, Garra, Fenda]
+flowchart LR
+    GM[GameModeBase] -- spawna --> CH
+    BP[BP_Heroi<br/>modelo + animação] -- herda de --> CH
+    CH[Character<br/>câmera, input,<br/>visual, Último Recurso]
+    CH --> HC[UHealthComponent]
+    CH --> PC[UPowerComponent<br/>dados FPowerStage]
     CH -. chama .-> IN[IInteractable<br/>HealthPickup]
+    CH --> AB[UAbility x4]
     AB --> PR[AEnergyProjectile]
-    AB -- ApplyDamage --> TD[ATrainingDummy<br/>patrulha, ataca, renasce<br/>tem o seu UHealthComponent]
+    AB -- ApplyDamage --> TD[ATrainingDummy<br/>seu próprio UHealthComponent]
     PR -- ApplyRadialDamage --> TD
 ```
 
