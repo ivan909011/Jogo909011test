@@ -9,8 +9,7 @@ O protagonista é um executivo comum que esconde um poder enorme: ao carregar en
 O foco do projeto é **programação de gameplay**: arquitetura por componentes, um sistema de habilidades
 inspirado no GAS, design orientado a dados, colisões/traces e debugging real.
 
-<!-- GIF: coloque um vídeo curto em docs/media/overview.gif e descomente a linha abaixo -->
-<!-- ![Visão geral](docs/media/overview.gif) -->
+![Visão geral: carregando poder e evoluindo de estágio](docs/media/overview.gif)
 
 ---
 
@@ -34,6 +33,16 @@ inspirado no GAS, design orientado a dados, colisões/traces e debugging real.
 | 2 (segurar/soltar) | Ascendido | **Núcleo Carmesim** | Esfera carregada: dano, raio e tamanho crescem com o tempo de carga | Ator spawnado, sweep manual, `ApplyRadialDamage` |
 | 3 (segurar/soltar) | Titã | **Garra Psíquica** | Agarra à distância e enforca; soltar arremessa. Se o inimigo acertar o jogador, ele se solta | Mira assistida (cone + linha de visão), dano contínuo, delegates |
 | 4 | Lendário | **Fenda Temporal** | Inimigos por perto em câmera lenta por 5 s | `CustomTimeDilation` + timer |
+
+## Demonstração
+
+| Último Recurso (G) | Investida Relâmpago (1) |
+|---|---|
+| ![Último Recurso](docs/media/last-resort.gif) | ![Investida Relâmpago](docs/media/dash.gif) |
+| **Núcleo Carmesim (2)** | **Garra Psíquica (3)** |
+| ![Núcleo Carmesim](docs/media/crimson-core.gif) | ![Garra Psíquica](docs/media/psychic-grip.gif) |
+| **Fenda Temporal (4)** | |
+| ![Fenda Temporal](docs/media/time-rift.gif) | |
 
 ## Estágios de evolução
 

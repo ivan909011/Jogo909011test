@@ -9,8 +9,7 @@ The hero is an ordinary office worker hiding an enormous power: as he charges en
 The focus of this project is **gameplay programming**: component-based architecture, a lightweight
 ability system inspired by GAS, data-driven design, collision/trace work and real debugging.
 
-<!-- GIF: put an overview clip at docs/media/overview.gif and uncomment the line below -->
-<!-- ![Overview](docs/media/overview.gif) -->
+![Overview: charging power and evolving through the stages](docs/media/overview.gif)
 
 ---
 
@@ -35,7 +34,15 @@ ability system inspired by GAS, data-driven design, collision/trace work and rea
 | 3 (hold/release) | Titan | **Psychic Grip** | Telekinetic grab at range, chokes the target; release to throw. Getting hit breaks the grip | Aim assist (cone + line of sight), damage over time, delegates |
 | 4 | Legendary | **Time Rift** | Enemies nearby move in slow motion for 5 s | `CustomTimeDilation` + timer |
 
-<!-- GIFs: docs/media/last-resort.gif, dash.gif, crimson-core.gif, psychic-grip.gif, time-rift.gif -->
+## Demo
+
+| Last Resort (G) | Lightning Dash (1) |
+|---|---|
+| ![Last Resort](docs/media/last-resort.gif) | ![Lightning Dash](docs/media/dash.gif) |
+| **Crimson Core (2)** | **Psychic Grip (3)** |
+| ![Crimson Core](docs/media/crimson-core.gif) | ![Psychic Grip](docs/media/psychic-grip.gif) |
+| **Time Rift (4)** | |
+| ![Time Rift](docs/media/time-rift.gif) | |
 
 ## Evolution stages
 
